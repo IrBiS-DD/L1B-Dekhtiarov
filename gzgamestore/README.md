@@ -1,4 +1,4 @@
-# Магазин ігор (gz11, gz12, pz13, gz14)
+# Магазин ігор (gz11, gz12, pz13, gz14, pz15)
 
 Spring Boot 3.4, Java 21, Maven. Тільки backend. Проєкт росте від заняття до заняття.
 
@@ -17,9 +17,37 @@ Spring Boot 3.4, Java 21, Maven. Тільки backend. Проєкт росте �
 
 ## Тести
 
-Запуск: `mvn test` або через IntelliJ (ПКМ на `src/test` → Run).
+Запуск: `mvn test` або через IntelliJ (ПКМ на `src/test` → Run). Потрібна Java 21.
 
-- `GameServiceImplTest` (Mockito): пошук за id, 404 для неіснуючого id, фільтр за жанром,
-  створення, оновлення і видалення неіснуючої гри.
-- `GameControllerTest` (`@WebMvcTest` + `MockMvc`): перелік, 404 зі структурованим тілом,
-  400 для невалідного тіла.
+### Що покрито
+
+`GameServiceImplTest` (Mockito, репозиторій підмінено через `mock()`):
+
+| Сценарій | Тест |
+|---|---|
+| `findById` існуючої гри | `findById_returnsGame` |
+| `findById` неіснуючої гри кидає виняток | `findById_throwsWhenNotFound` |
+| `findAll` із фільтром за жанром викликає `findByGenre` | `findAll_withGenre_usesGenreFilter` |
+| `create` призначає id і зберігає | `create_assignsIdFromRepository` |
+| `update` неіснуючої гри кидає виняток | `update_throwsWhenNotFound` |
+| `delete` неіснуючої гри кидає виняток | `delete_throwsWhenNotFound` |
+
+`GameControllerTest` (`@WebMvcTest` + `MockMvc`, сервіс підмінено через `@MockitoBean`):
+
+| Операція | Сценарії |
+|---|---|
+| `GET /api/games` | 200 і поле `title` |
+| `GET /api/games/{id}` | 200 з деталями; 404 зі структурованим тілом |
+| `POST /api/games` | 201; 400 для невалідного тіла (`details` — масив) |
+| `PUT /api/games/{id}` | 200; 404 |
+| `DELETE /api/games/{id}` | 204; 404 |
+
+### Що не покрито і чому
+
+- Успішні `update` і `delete` у сервісі, а також `findAll` без фільтра й фільтр за платформою
+  на рівні сервісу: не дійшли руки, логіка проста.
+- `InMemoryGameRepository`, `GameMapper` і `GameSeeder` окремих тестів не мають, їх
+  опосередковано перевіряють тести сервісу.
+- Фільтри `?genre=` і `?platform=` на рівні контролера не перевірені.
+- Валідація лише для `POST`; для `PUT` окремого тесту на 400 немає.
+- Наскрізного тесту із запуском усього застосунку (`@SpringBootTest`) немає.

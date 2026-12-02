@@ -74,6 +74,7 @@ class GameServiceImplTest {
 
         assertThat(dto.id()).isEqualTo(5L);
         assertThat(dto.title()).isEqualTo("Celeste");
+        verify(repository).save(any(Game.class));
     }
 
     @Test
