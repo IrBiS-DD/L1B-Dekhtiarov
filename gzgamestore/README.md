@@ -15,6 +15,25 @@ Spring Boot 3.4, Java 21, Maven. Тільки backend. Проєкт росте �
 
 Запуск: клас `GamestoreApplication`. Приклади запитів у `requests.md`.
 
+## База даних (gz21)
+
+Дані зберігаються в PostgreSQL через Spring Data JPA і переживають перезапуск.
+
+1. Підняти базу: `docker compose up -d` (образ `postgres:16-alpine`, дані в томі).
+2. Запустити `GamestoreApplication` під Java 21.
+3. Створити запис через `curl` (див. `requests.md`), перезапустити застосунок і перевірити,
+   що запис лишився. Перевірка в базі:
+   `docker exec -it gamestore-db psql -U gamestore -d gamestore -c "SELECT * FROM games;"`
+
+Як влаштовано:
+- `Game` це `@Entity` (таблиця `games`, колонка `release_year`, бо `year` схоже на зарезервоване слово).
+- `GameRepository` це інтерфейс на межі шару. `JpaGameRepositoryAdapter` (`@Primary`) делегує
+  Spring Data репозиторію `GameJpaRepository`. `InMemoryGameRepository` лишилась під `@Profile("inmemory")`.
+- Сервіс і контролер не змінювались.
+- `GameSeeder` додає початкові дані лише якщо таблиця порожня, щоб після перезапуску не було дублів.
+- `GameRepositoryIntegrationTest` іде проти реального Postgres через Testcontainers
+  (потрібен запущений Docker).
+
 ## Тести
 
 Запуск: `mvn test` або через IntelliJ (ПКМ на `src/test` → Run). Потрібна Java 21.

@@ -19,6 +19,9 @@ public class GameSeeder implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
+        if (!repository.findAll().isEmpty()) {
+            return;
+        }
         repository.save(new Game(null, "The Witcher 3: Wild Hunt", "CD Projekt Red",
                 new BigDecimal("499.00"), 2015, "/covers/witcher3.jpg",
                 "Рольова гра з відкритим світом, де ви граєте мисливцем на монстрів Геральтом.",
