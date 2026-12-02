@@ -1,0 +1,96 @@
+package com.ua.gamestore.service;
+
+import com.ua.gamestore.domain.Game;
+import com.ua.gamestore.exception.GameNotFoundException;
+import com.ua.gamestore.repository.GameRepository;
+import com.ua.gamestore.service.mapper.GameMapper;
+import com.ua.gamestore.web.dto.GameCardDto;
+import com.ua.gamestore.web.dto.GameDetailDto;
+import com.ua.gamestore.web.dto.GameRequest;
+import org.junit.jupiter.api.Test;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+class GameServiceImplTest {
+
+    private final GameRepository repository = mock(GameRepository.class);
+    private final GameMapper mapper = new GameMapper();
+    private final GameService service = new GameServiceImpl(repository, mapper);
+
+    private Game portal() {
+        return new Game(1L, "Portal 2", "Valve", new BigDecimal("175.00"), 2011,
+                "/covers/portal2.jpg", "Головоломка з порталами.", "Головоломка", "PC");
+    }
+
+    @Test
+    void findById_returnsGame() {
+        when(repository.findById(1L)).thenReturn(Optional.of(portal()));
+
+        GameDetailDto dto = service.findById(1L);
+
+        assertThat(dto.id()).isEqualTo(1L);
+        assertThat(dto.title()).isEqualTo("Portal 2");
+    }
+
+    @Test
+    void findById_throwsWhenNotFound() {
+        when(repository.findById(999L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.findById(999L))
+                .isInstanceOf(GameNotFoundException.class);
+    }
+
+    @Test
+    void findAll_withGenre_usesGenreFilter() {
+        when(repository.findByGenre("Головоломка")).thenReturn(List.of(portal()));
+
+        List<GameCardDto> result = service.findAll("Головоломка", null);
+
+        assertThat(result).hasSize(1);
+        verify(repository).findByGenre("Головоломка");
+    }
+
+    @Test
+    void create_assignsIdFromRepository() {
+        when(repository.save(any(Game.class))).thenAnswer(invocation -> {
+            Game game = invocation.getArgument(0);
+            game.setId(5L);
+            return game;
+        });
+        GameRequest request = new GameRequest("Celeste", "Maddy Makes Games",
+                new BigDecimal("199.00"), 2018, "Платформер", "/covers/celeste.jpg",
+                "Платформер про підйом на гору.", "PC");
+
+        GameDetailDto dto = service.create(request);
+
+        assertThat(dto.id()).isEqualTo(5L);
+        assertThat(dto.title()).isEqualTo("Celeste");
+    }
+
+    @Test
+    void update_throwsWhenNotFound() {
+        when(repository.findById(999L)).thenReturn(Optional.empty());
+        GameRequest request = new GameRequest("X", "Y", new BigDecimal("1"), 2000,
+                "Z", "/x.jpg", "d", "PC");
+
+        assertThatThrownBy(() -> service.update(999L, request))
+                .isInstanceOf(GameNotFoundException.class);
+    }
+
+    @Test
+    void delete_throwsWhenNotFound() {
+        when(repository.deleteById(999L)).thenReturn(false);
+
+        assertThatThrownBy(() -> service.delete(999L))
+                .isInstanceOf(GameNotFoundException.class);
+    }
+}
