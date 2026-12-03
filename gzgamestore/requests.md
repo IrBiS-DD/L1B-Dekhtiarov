@@ -48,6 +48,12 @@ curl "http://localhost:8080/api/games/page?developer=valve&size=5"
 curl "http://localhost:8080/api/games/search?q=portal"
 ```
 
+Пошук за кількома словами (результат звужується, бо слова з'єднані логічним «І»):
+
+```bash
+curl "http://localhost:8080/api/games/search?q=space%20adventure"
+```
+
 Додати коментар до гри (MongoDB, 201):
 
 ```bash
