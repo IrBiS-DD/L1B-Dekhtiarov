@@ -12,9 +12,15 @@ public interface GameRepository {
 
     Page<Game> findAll(Pageable pageable);
 
+    Page<Game> findByDeveloper(String developer, Pageable pageable);
+
     Optional<Game> findById(Long id);
 
     List<Game> findByGenre(String genre);
+
+    List<Game> findCheap();
+
+    long countByDeveloper(String developer);
 
     Game save(Game game);
 

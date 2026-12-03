@@ -5,3 +5,7 @@ databaseChangeLog:
       file: db/changelog/changes/002-seed-games.yaml
   - include:
       file: db/changelog/changes/003-add-more-games.yaml
+  - include:
+      file: db/changelog/changes/004-create-view-cheap-games.yaml
+  - include:
+      file: db/changelog/changes/005-create-function-count-by-developer.yaml

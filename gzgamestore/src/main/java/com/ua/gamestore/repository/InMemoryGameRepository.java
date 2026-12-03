@@ -7,6 +7,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +33,31 @@ public class InMemoryGameRepository implements GameRepository {
         int from = (int) Math.min(pageable.getOffset(), all.size());
         int to = Math.min(from + pageable.getPageSize(), all.size());
         return new PageImpl<>(all.subList(from, to), pageable, all.size());
+    }
+
+    @Override
+    public Page<Game> findByDeveloper(String developer, Pageable pageable) {
+        List<Game> filtered = storage.values().stream()
+                .filter(g -> g.getDeveloper() != null
+                        && g.getDeveloper().toLowerCase().contains(developer.toLowerCase()))
+                .toList();
+        int from = (int) Math.min(pageable.getOffset(), filtered.size());
+        int to = Math.min(from + pageable.getPageSize(), filtered.size());
+        return new PageImpl<>(filtered.subList(from, to), pageable, filtered.size());
+    }
+
+    @Override
+    public List<Game> findCheap() {
+        return storage.values().stream()
+                .filter(g -> g.getPrice() != null && g.getPrice().compareTo(new BigDecimal("250")) < 0)
+                .toList();
+    }
+
+    @Override
+    public long countByDeveloper(String developer) {
+        return storage.values().stream()
+                .filter(g -> developer.equalsIgnoreCase(g.getDeveloper()))
+                .count();
     }
 
     @Override

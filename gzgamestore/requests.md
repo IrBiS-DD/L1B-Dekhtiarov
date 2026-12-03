@@ -18,16 +18,40 @@ curl "http://localhost:8080/api/games?genre=RPG"
 curl "http://localhost:8080/api/games?platform=PC"
 ```
 
-Сторінка з сортуванням (по 2 гри, за ціною за спаданням):
+Перша сторінка (по 5 ігор, за назвою; нумерація сторінок з 0):
 
 ```bash
-curl "http://localhost:8080/api/games/page?size=2&sort=price,desc"
+curl "http://localhost:8080/api/games/page?page=0&size=5&sort=title,asc"
 ```
 
-Друга сторінка (нумерація з 0):
+Друга сторінка:
 
 ```bash
 curl "http://localhost:8080/api/games/page?page=1&size=5&sort=title,asc"
+```
+
+Сортування за ціною за спаданням:
+
+```bash
+curl "http://localhost:8080/api/games/page?size=5&sort=price,desc"
+```
+
+Сторінка з фільтром за розробником:
+
+```bash
+curl "http://localhost:8080/api/games/page?developer=valve&size=5"
+```
+
+Дешеві ігри з SQL-view `cheap_games` (ціна до 250):
+
+```bash
+curl http://localhost:8080/api/games/cheap
+```
+
+Кількість ігор розробника через збережену функцію `count_games_by_developer`:
+
+```bash
+curl "http://localhost:8080/api/games/count?developer=Valve"
 ```
 
 Одна гра:

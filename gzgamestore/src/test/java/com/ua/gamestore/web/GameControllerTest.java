@@ -65,7 +65,7 @@ class GameControllerTest {
 
     @Test
     void page_returnsPageWithMetadata() throws Exception {
-        when(gameService.findPage(any(Pageable.class))).thenReturn(new PageDto<>(
+        when(gameService.findPage(any(), any(Pageable.class))).thenReturn(new PageDto<>(
                 List.of(new GameCardDto(1L, "Portal 2", "Valve", new BigDecimal("175"), "/covers/portal2.jpg")),
                 0, 2, 1L, 1));
 
@@ -74,6 +74,26 @@ class GameControllerTest {
                 .andExpect(jsonPath("$.content[0].title").value("Portal 2"))
                 .andExpect(jsonPath("$.size").value(2))
                 .andExpect(jsonPath("$.totalElements").value(1));
+    }
+
+    @Test
+    void cheap_returnsCards() throws Exception {
+        when(gameService.findCheap()).thenReturn(List.of(
+                new GameCardDto(2L, "Hades", "Supergiant Games", new BigDecimal("199"), "/covers/hades.jpg")));
+
+        mockMvc.perform(get("/api/games/cheap"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].title").value("Hades"));
+    }
+
+    @Test
+    void count_returnsDeveloperCount() throws Exception {
+        when(gameService.countByDeveloper("Valve")).thenReturn(2L);
+
+        mockMvc.perform(get("/api/games/count?developer=Valve"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.developer").value("Valve"))
+                .andExpect(jsonPath("$.count").value(2));
     }
 
     @Test

@@ -86,12 +86,31 @@ class GameServiceImplTest {
         Pageable pageable = PageRequest.of(0, 2);
         when(repository.findAll(pageable)).thenReturn(new PageImpl<>(List.of(portal()), pageable, 1));
 
-        PageDto<GameCardDto> result = service.findPage(pageable);
+        PageDto<GameCardDto> result = service.findPage(null, pageable);
 
         assertThat(result.content()).hasSize(1);
         assertThat(result.content().get(0).title()).isEqualTo("Portal 2");
         assertThat(result.size()).isEqualTo(2);
         assertThat(result.totalElements()).isEqualTo(1);
+    }
+
+    @Test
+    void findPage_withDeveloper_usesDeveloperFilter() {
+        Pageable pageable = PageRequest.of(0, 5);
+        when(repository.findByDeveloper("Valve", pageable))
+                .thenReturn(new PageImpl<>(List.of(portal()), pageable, 1));
+
+        PageDto<GameCardDto> result = service.findPage("Valve", pageable);
+
+        assertThat(result.totalElements()).isEqualTo(1);
+        verify(repository).findByDeveloper("Valve", pageable);
+    }
+
+    @Test
+    void countByDeveloper_delegatesToRepository() {
+        when(repository.countByDeveloper("Valve")).thenReturn(2L);
+
+        assertThat(service.countByDeveloper("Valve")).isEqualTo(2L);
     }
 
     @Test

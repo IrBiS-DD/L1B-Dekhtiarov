@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-create-view-cheap-games
+      author: dekhtiarov
+      changes:
+        - createView:
+            viewName: cheap_games
+            selectQuery: SELECT id, title, developer, price, cover_url FROM games WHERE price < 250
