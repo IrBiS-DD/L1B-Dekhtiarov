@@ -59,6 +59,16 @@ class GameApiIntegrationTest {
     }
 
     @Test
+    void search_findsByWord() throws Exception {
+        mockMvc.perform(get("/api/games/search").param("q", "game"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(25));
+        mockMvc.perform(get("/api/games/search").param("q", "zzzmissing"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
     void count_usesStoredFunction() throws Exception {
         mockMvc.perform(get("/api/games/count").param("developer", "odd studio"))
                 .andExpect(status().isOk())

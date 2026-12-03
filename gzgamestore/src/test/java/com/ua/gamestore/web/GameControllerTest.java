@@ -77,6 +77,16 @@ class GameControllerTest {
     }
 
     @Test
+    void search_returnsMatchingGames() throws Exception {
+        when(gameService.search("portal")).thenReturn(List.of(
+                new GameCardDto(1L, "Portal 2", "Valve", new BigDecimal("175"), "/covers/portal2.jpg")));
+
+        mockMvc.perform(get("/api/games/search").param("q", "portal"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].title").value("Portal 2"));
+    }
+
+    @Test
     void cheap_returnsCards() throws Exception {
         when(gameService.findCheap()).thenReturn(List.of(
                 new GameCardDto(2L, "Hades", "Supergiant Games", new BigDecimal("199"), "/covers/hades.jpg")));

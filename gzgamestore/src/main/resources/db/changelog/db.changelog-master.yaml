@@ -9,3 +9,5 @@ databaseChangeLog:
       file: db/changelog/changes/004-create-view-cheap-games.yaml
   - include:
       file: db/changelog/changes/005-create-function-count-by-developer.yaml
+  - include:
+      file: db/changelog/changes/006-add-fts-search-vector.yaml

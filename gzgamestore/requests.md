@@ -42,6 +42,42 @@ curl "http://localhost:8080/api/games/page?size=5&sort=price,desc"
 curl "http://localhost:8080/api/games/page?developer=valve&size=5"
 ```
 
+Повнотекстовий пошук (FTS) за назвою й описом, найрелевантніші першими:
+
+```bash
+curl "http://localhost:8080/api/games/search?q=portal"
+```
+
+Додати коментар до гри (MongoDB, 201):
+
+```bash
+curl -i -X POST http://localhost:8080/api/games/1/comments \
+  -H "Content-Type: application/json" \
+  -d '{"author":"Олег","rating":5,"text":"Чудова гра"}'
+```
+
+Коментарі до гри, найновіші спершу:
+
+```bash
+curl http://localhost:8080/api/games/1/comments
+```
+
+Коментар до неіснуючої гри (404):
+
+```bash
+curl -i -X POST http://localhost:8080/api/games/999/comments \
+  -H "Content-Type: application/json" \
+  -d '{"author":"Олег","rating":5,"text":"Гри немає"}'
+```
+
+Коментар із неправильним рейтингом (400):
+
+```bash
+curl -i -X POST http://localhost:8080/api/games/1/comments \
+  -H "Content-Type: application/json" \
+  -d '{"author":"Олег","rating":9,"text":"Забагато зірок"}'
+```
+
 Дешеві ігри з SQL-view `cheap_games` (ціна до 250):
 
 ```bash

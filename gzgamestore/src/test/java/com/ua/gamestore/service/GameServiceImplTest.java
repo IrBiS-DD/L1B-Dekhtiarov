@@ -107,6 +107,22 @@ class GameServiceImplTest {
     }
 
     @Test
+    void search_returnsEmptyForBlankQuery() {
+        assertThat(service.search("  ")).isEmpty();
+        verify(repository, org.mockito.Mockito.never()).searchFullText(any());
+    }
+
+    @Test
+    void search_delegatesToRepository() {
+        when(repository.searchFullText("portal")).thenReturn(List.of(portal()));
+
+        List<GameCardDto> result = service.search("portal");
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).title()).isEqualTo("Portal 2");
+    }
+
+    @Test
     void countByDeveloper_delegatesToRepository() {
         when(repository.countByDeveloper("Valve")).thenReturn(2L);
 

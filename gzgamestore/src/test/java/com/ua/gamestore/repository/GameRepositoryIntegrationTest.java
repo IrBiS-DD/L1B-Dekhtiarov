@@ -114,6 +114,21 @@ class GameRepositoryIntegrationTest {
     }
 
     @Test
+    void searchFullText_findsByWordAndRanksByRelevance() {
+        repository.save(new Game(null, "Space Adventure", "Studio", new BigDecimal("10.00"), 2020,
+                "/c.jpg", "A story about a spaceship and its crew", "Жанр", "PC"));
+        repository.save(new Game(null, "Spaceship Simulator", "Studio", new BigDecimal("20.00"), 2021,
+                "/c.jpg", "Spaceship spaceship spaceship", "Жанр", "PC"));
+        repository.save(newGame("Farm Life", "Studio", "Жанр", "30.00"));
+
+        List<Game> found = repository.searchFullText("spaceship");
+
+        assertThat(found).extracting(Game::getTitle)
+                .containsExactly("Spaceship Simulator", "Space Adventure");
+        assertThat(repository.searchFullText("nonexistentword")).isEmpty();
+    }
+
+    @Test
     void countByDeveloper_callsStoredFunction() {
         repository.save(newGame("A", "Valve", "Жанр", "100.00"));
         repository.save(newGame("B", "Valve", "Жанр", "100.00"));

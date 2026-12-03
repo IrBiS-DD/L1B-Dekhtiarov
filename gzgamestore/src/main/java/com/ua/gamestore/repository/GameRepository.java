@@ -20,6 +20,8 @@ public interface GameRepository {
 
     List<Game> findCheap();
 
+    List<Game> searchFullText(String q);
+
     long countByDeveloper(String developer);
 
     Game save(Game game);

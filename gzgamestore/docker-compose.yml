@@ -16,5 +16,19 @@ services:
       timeout: 3s
       retries: 10
 
+  mongo:
+    image: mongo:7
+    container_name: gamestore-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - gamestore-mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
 volumes:
   gamestore-data:
+  gamestore-mongo-data:
