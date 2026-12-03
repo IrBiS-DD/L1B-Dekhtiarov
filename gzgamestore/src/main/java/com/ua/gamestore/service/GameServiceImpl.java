@@ -7,6 +7,9 @@ import com.ua.gamestore.service.mapper.GameMapper;
 import com.ua.gamestore.web.dto.GameCardDto;
 import com.ua.gamestore.web.dto.GameDetailDto;
 import com.ua.gamestore.web.dto.GameRequest;
+import com.ua.gamestore.web.dto.PageDto;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -32,6 +35,14 @@ public class GameServiceImpl implements GameService {
                         || platform.equalsIgnoreCase(g.getPlatform()))
                 .map(mapper::toCard)
                 .toList();
+    }
+
+    @Override
+    public PageDto<GameCardDto> findPage(Pageable pageable) {
+        Page<Game> page = repository.findAll(pageable);
+        List<GameCardDto> content = page.getContent().stream().map(mapper::toCard).toList();
+        return new PageDto<>(content, page.getNumber(), page.getSize(),
+                page.getTotalElements(), page.getTotalPages());
     }
 
     @Override

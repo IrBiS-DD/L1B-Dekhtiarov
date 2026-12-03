@@ -1,0 +1,43 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-add-more-games
+      author: dekhtiarov
+      changes:
+        - insert:
+            tableName: games
+            columns:
+              - column: {name: id, valueNumeric: 21}
+              - column: {name: title, value: "Ori and the Blind Forest"}
+              - column: {name: developer, value: "Moon Studios"}
+              - column: {name: price, valueNumeric: 280.00}
+              - column: {name: release_year, valueNumeric: 2015}
+              - column: {name: cover_url, value: "/covers/ori.jpg"}
+              - column: {name: description, value: "Красивий платформер про маленького духа лісу."}
+              - column: {name: genre, value: "Платформер"}
+              - column: {name: platform, value: "Xbox"}
+        - insert:
+            tableName: games
+            columns:
+              - column: {name: id, valueNumeric: 22}
+              - column: {name: title, value: "Outer Wilds"}
+              - column: {name: developer, value: "Mobius Digital"}
+              - column: {name: price, valueNumeric: 380.00}
+              - column: {name: release_year, valueNumeric: 2019}
+              - column: {name: cover_url, value: "/covers/outer-wilds.jpg"}
+              - column: {name: description, value: "Дослідження сонячної системи, що застрягла в часовій петлі."}
+              - column: {name: genre, value: "Пригоди"}
+              - column: {name: platform, value: "PC"}
+        - insert:
+            tableName: games
+            columns:
+              - column: {name: id, valueNumeric: 23}
+              - column: {name: title, value: "Control"}
+              - column: {name: developer, value: "Remedy Entertainment"}
+              - column: {name: price, valueNumeric: 520.00}
+              - column: {name: release_year, valueNumeric: 2019}
+              - column: {name: cover_url, value: "/covers/control.jpg"}
+              - column: {name: description, value: "Шутер від третьої особи у загадковій будівлі з надприродними здібностями."}
+              - column: {name: genre, value: "Шутер"}
+              - column: {name: platform, value: "PlayStation"}
+        - sql:
+            sql: "ALTER TABLE games ALTER COLUMN id RESTART WITH 24"
