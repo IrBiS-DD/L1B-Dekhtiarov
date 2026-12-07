@@ -4,6 +4,8 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 
 @Document("comments")
 public class Comment {
@@ -14,6 +16,15 @@ public class Comment {
     private int rating;
     private String text;
     private Instant createdAt;
+    private List<Reply> replies = new ArrayList<>();
+
+    public List<Reply> getReplies() {
+        return replies;
+    }
+
+    public void setReplies(List<Reply> replies) {
+        this.replies = replies;
+    }
 
     public String getId() {
         return id;

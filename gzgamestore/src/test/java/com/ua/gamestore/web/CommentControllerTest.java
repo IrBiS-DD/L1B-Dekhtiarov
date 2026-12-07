@@ -36,7 +36,7 @@ class CommentControllerTest {
     private CommentService commentService;
 
     private CommentDto sample() {
-        return new CommentDto("c1", 1L, "Олег", 5, "Чудова гра", Instant.now());
+        return new CommentDto("c1", 1L, "Олег", 5, "Чудова гра", Instant.now(), List.of());
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.ua.gamestore.web;
 
+import com.ua.gamestore.exception.CommentNotFoundException;
 import com.ua.gamestore.exception.GameNotFoundException;
 import com.ua.gamestore.web.dto.ErrorResponse;
 import org.springframework.http.HttpStatus;
@@ -13,9 +14,9 @@ import java.util.List;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(GameNotFoundException.class)
+    @ExceptionHandler({GameNotFoundException.class, CommentNotFoundException.class})
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    public ErrorResponse handleNotFound(GameNotFoundException ex) {
+    public ErrorResponse handleNotFound(RuntimeException ex) {
         return new ErrorResponse(404, "Not Found", ex.getMessage(), List.of());
     }
 
