@@ -18,6 +18,8 @@ public interface GameRepository {
 
     List<Game> findByGenre(String genre);
 
+    List<Game> findAllById(List<Long> ids);
+
     List<Game> findCheap();
 
     List<Game> searchFullText(String q);

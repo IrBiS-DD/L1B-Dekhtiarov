@@ -46,7 +46,11 @@ public class GameController {
     }
 
     @GetMapping("/search")
-    public List<GameCardDto> search(@RequestParam String q) {
+    public List<GameCardDto> search(@RequestParam String q,
+                                    @RequestParam(defaultValue = "fts") String mode) {
+        if ("opensearch".equalsIgnoreCase(mode)) {
+            return gameService.searchExternal(q);
+        }
         return gameService.search(q);
     }
 

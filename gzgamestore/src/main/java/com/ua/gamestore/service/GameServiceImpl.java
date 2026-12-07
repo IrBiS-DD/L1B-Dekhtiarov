@@ -3,6 +3,7 @@ package com.ua.gamestore.service;
 import com.ua.gamestore.domain.Game;
 import com.ua.gamestore.exception.GameNotFoundException;
 import com.ua.gamestore.repository.GameRepository;
+import com.ua.gamestore.search.GameSearchIndex;
 import com.ua.gamestore.service.mapper.GameMapper;
 import com.ua.gamestore.web.dto.GameCardDto;
 import com.ua.gamestore.web.dto.GameDetailDto;
@@ -13,6 +14,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class GameServiceImpl implements GameService {
@@ -20,9 +25,27 @@ public class GameServiceImpl implements GameService {
     private final GameRepository repository;
     private final GameMapper mapper;
 
-    public GameServiceImpl(GameRepository repository, GameMapper mapper) {
+    private final GameSearchIndex searchIndex;
+
+    public GameServiceImpl(GameRepository repository, GameMapper mapper, GameSearchIndex searchIndex) {
         this.repository = repository;
         this.mapper = mapper;
+        this.searchIndex = searchIndex;
+    }
+
+    @Override
+    public List<GameCardDto> searchExternal(String q) {
+        if (q == null || q.isBlank()) {
+            return List.of();
+        }
+        List<Long> ids = searchIndex.search(q);
+        Map<Long, Game> games = repository.findAllById(ids).stream()
+                .collect(Collectors.toMap(Game::getId, Function.identity()));
+        return ids.stream()
+                .map(games::get)
+                .filter(Objects::nonNull)
+                .map(mapper::toCard)
+                .toList();
     }
 
     @Override
@@ -76,7 +99,9 @@ public class GameServiceImpl implements GameService {
     public GameDetailDto create(GameRequest request) {
         Game game = mapper.toDomain(request);
         game.setId(null);
-        return mapper.toDetail(repository.save(game));
+        Game saved = repository.save(game);
+        searchIndex.index(saved);
+        return mapper.toDetail(saved);
     }
 
     @Override
@@ -84,7 +109,9 @@ public class GameServiceImpl implements GameService {
         repository.findById(id).orElseThrow(() -> new GameNotFoundException(id));
         Game game = mapper.toDomain(request);
         game.setId(id);
-        return mapper.toDetail(repository.save(game));
+        Game saved = repository.save(game);
+        searchIndex.index(saved);
+        return mapper.toDetail(saved);
     }
 
     @Override
@@ -92,5 +119,6 @@ public class GameServiceImpl implements GameService {
         if (!repository.deleteById(id)) {
             throw new GameNotFoundException(id);
         }
+        searchIndex.delete(id);
     }
 }

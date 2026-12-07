@@ -54,6 +54,22 @@ curl "http://localhost:8080/api/games/search?q=portal"
 curl "http://localhost:8080/api/games/search?q=space%20adventure"
 ```
 
+Пошук через OpenSearch (без `mode` працює Postgres FTS):
+
+```bash
+curl "http://localhost:8080/api/games/search?q=portal&mode=opensearch"
+```
+
+Перевірка самого рушія й кількості документів в індексі:
+
+```bash
+curl http://localhost:9200/_cluster/health
+```
+
+```bash
+curl http://localhost:9200/games/_count
+```
+
 Додати коментар до гри (MongoDB, 201):
 
 ```bash

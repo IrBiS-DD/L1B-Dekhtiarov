@@ -12,3 +12,10 @@ spring:
   data:
     mongodb:
       uri: mongodb://localhost:27017/gamestore
+
+gamestore:
+  opensearch:
+    enabled: true
+    scheme: http
+    host: localhost
+    port: 9200

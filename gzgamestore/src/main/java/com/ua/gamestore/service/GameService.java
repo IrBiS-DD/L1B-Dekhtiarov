@@ -17,6 +17,8 @@ public interface GameService {
 
     List<GameCardDto> search(String q);
 
+    List<GameCardDto> searchExternal(String q);
+
     long countByDeveloper(String developer);
 
     GameDetailDto findById(Long id);
