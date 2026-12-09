@@ -1,4 +1,4 @@
-# Магазин ігор (gz11, gz12, pz13, gz14, pz15, gz21, gz22, pz23)
+# Магазин ігор (gz11, gz12, pz13, gz14, pz15, gz21, gz22, pz23, gz24)
 
 Spring Boot 3.4, Java 21, Maven. Тільки backend. Проєкт росте від заняття до заняття.
 
@@ -6,6 +6,9 @@ Spring Boot 3.4, Java 21, Maven. Тільки backend. Проєкт росте �
 - `GET /api/games` — перелік, необов'язкові фільтри `?genre=` (gz12) і `?platform=` (pz13)
 - `GET /api/games/page` — сторінка з сортуванням: `?page=0&size=5&sort=price,desc` (gz22);
   необов'язковий фільтр `?developer=` (pz23)
+- `GET /api/games/search?q=` — повнотекстовий пошук за назвою й описом (gz24)
+- `GET /api/games/{id}/comments` — коментарі до гри, найновіші спершу (gz24, MongoDB)
+- `POST /api/games/{id}/comments` — додати коментар, 201 / 400 / 404 (gz24, MongoDB)
 - `GET /api/games/cheap` — ігри з SQL-view `cheap_games` (pz23)
 - `GET /api/games/count?developer=` — кількість ігор розробника через збережену функцію (pz23)
 - `GET /api/games/{id}` — одна гра
@@ -83,6 +86,36 @@ docker compose up -d
 
 Page і Slice: `Page` знає загальну кількість записів і сторінок (робить додатковий count-запит),
 `Slice` знає лише, чи є наступний зріз, тому легший для великих наборів.
+
+
+## FTS і MongoDB (gz24)
+
+Запуск баз: `docker compose up -d` піднімає PostgreSQL і MongoDB (`mongo:7`).
+
+### Повнотекстовий пошук (FTS)
+
+- `changes/006-add-fts-search-vector.yaml` додає в `games` колонку `search_vector` типу `tsvector`,
+  заповнює її з `title` і `description`, створює GIN-індекс і тригер, що оновлює вектор при
+  `INSERT` і `UPDATE`. У сутність `Game` ця колонка не додана: вона суто в БД.
+- Конфігурація `'simple'`: без мовного стемінгу (для української вбудованої конфігурації немає).
+- Запит: `search_vector @@ plainto_tsquery('simple', :q)`, сортування за `ts_rank` (релевантність).
+  Проходить через усі шари: `GameRepository.searchFullText` → `GameService.search` → `GET /api/games/search`.
+- Чому не `LIKE`: `LIKE '%слово%'` не використовує індекс, не знає про слова й форми та не ранжує.
+  FTS розбиває текст на лексеми, шукає за індексом і сортує за релевантністю.
+
+### Коментарі в MongoDB
+
+- `Comment` (`@Document("comments")`): `id`, `gameId`, `author`, `rating` (1..5), `text`, `createdAt`.
+  `CommentRepository extends MongoRepository<Comment, String>` із похідним методом
+  `findByGameIdOrderByCreatedAtDesc`.
+- Сервіс перед додаванням і читанням перевіряє, що гра існує в PostgreSQL (інакше 404).
+  Це узгодженість між двома сховищами на боці застосунку: зовнішнього ключа між ними немає.
+  Обмеження: якщо гру видалити, її коментарі в Mongo залишаться, бо автоматичного каскаду немає.
+- Чому коментарі в Mongo, а не в Postgres: це окремі самодостатні документи без складних зв'язків
+  і JOIN, їх багато, вони постійно додаються і читаються списком за `gameId`. Схема гнучка
+  (можна додати лайки, відповіді, теги без міграцій). Каталог ігор залишається в PostgreSQL,
+  бо потрібні таблиці, транзакції, типи й пошук. Це приклад polyglot persistence: кожне сховище
+  для того, для чого воно краще.
 
 
 ## Тести

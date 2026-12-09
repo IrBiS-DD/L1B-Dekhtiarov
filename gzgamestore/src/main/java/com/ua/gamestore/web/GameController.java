@@ -45,6 +45,11 @@ public class GameController {
         return gameService.findPage(developer, pageable);
     }
 
+    @GetMapping("/search")
+    public List<GameCardDto> search(@RequestParam String q) {
+        return gameService.search(q);
+    }
+
     @GetMapping("/cheap")
     public List<GameCardDto> cheap() {
         return gameService.findCheap();

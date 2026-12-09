@@ -20,6 +20,14 @@ public interface GameJpaRepository extends JpaRepository<Game, Long> {
             nativeQuery = true)
     List<CheapGameView> findCheapGames();
 
+    @Query(value = """
+            SELECT id, title, developer, price, release_year, cover_url, description, genre, platform
+            FROM games
+            WHERE search_vector @@ plainto_tsquery('simple', :q)
+            ORDER BY ts_rank(search_vector, plainto_tsquery('simple', :q)) DESC, id
+            """, nativeQuery = true)
+    List<Game> searchFullText(@Param("q") String q);
+
     @Query(value = "SELECT count_games_by_developer(:developer)", nativeQuery = true)
     long callCountByDeveloper(@Param("developer") String developer);
 

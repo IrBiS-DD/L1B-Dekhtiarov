@@ -58,6 +58,11 @@ public class JpaGameRepositoryAdapter implements GameRepository {
     }
 
     @Override
+    public List<Game> searchFullText(String q) {
+        return jpa.searchFullText(q);
+    }
+
+    @Override
     public long countByDeveloper(String developer) {
         return jpa.callCountByDeveloper(developer);
     }

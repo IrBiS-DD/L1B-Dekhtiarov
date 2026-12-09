@@ -54,6 +54,15 @@ public class InMemoryGameRepository implements GameRepository {
     }
 
     @Override
+    public List<Game> searchFullText(String q) {
+        String needle = q.toLowerCase();
+        return storage.values().stream()
+                .filter(g -> (g.getTitle() != null && g.getTitle().toLowerCase().contains(needle))
+                        || (g.getDescription() != null && g.getDescription().toLowerCase().contains(needle)))
+                .toList();
+    }
+
+    @Override
     public long countByDeveloper(String developer) {
         return storage.values().stream()
                 .filter(g -> developer.equalsIgnoreCase(g.getDeveloper()))

@@ -15,6 +15,8 @@ public interface GameService {
 
     List<GameCardDto> findCheap();
 
+    List<GameCardDto> search(String q);
+
     long countByDeveloper(String developer);
 
     GameDetailDto findById(Long id);
