@@ -27,6 +27,13 @@ public class InMemoryGameRepository implements GameRepository {
     }
 
     @Override
+    public List<Game> findByGenre(String genre) {
+        return storage.values().stream()
+                .filter(g -> genre.equalsIgnoreCase(g.getGenre()))
+                .toList();
+    }
+
+    @Override
     public Game save(Game game) {
         if (game.getId() == null) {
             game.setId(sequence.incrementAndGet());
@@ -35,4 +42,8 @@ public class InMemoryGameRepository implements GameRepository {
         return game;
     }
 
+    @Override
+    public boolean deleteById(Long id) {
+        return storage.remove(id) != null;
+    }
 }
