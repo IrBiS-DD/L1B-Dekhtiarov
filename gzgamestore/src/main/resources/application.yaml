@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/gamestore
+    username: gamestore
+    password: gamestore
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false

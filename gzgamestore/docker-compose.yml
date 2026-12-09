@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: gamestore-db
+    environment:
+      POSTGRES_DB: gamestore
+      POSTGRES_USER: gamestore
+      POSTGRES_PASSWORD: gamestore
+    ports:
+      - "5432:5432"
+    volumes:
+      - gamestore-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gamestore -d gamestore"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+
+
+volumes:
+  gamestore-data:
