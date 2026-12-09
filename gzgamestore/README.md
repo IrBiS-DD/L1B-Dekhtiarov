@@ -1,4 +1,4 @@
-# Магазин ігор (gz11, gz12, pz13, gz14, pz15, gz21, gz22, pz23, gz24, pz25, pz26)
+# Магазин ігор (gz11, gz12, pz13, gz14, pz15, gz21, gz22, pz23, gz24, pz25, pz26, gz31)
 
 Spring Boot 3.4, Java 21, Maven. Тільки backend. Проєкт росте від заняття до заняття.
 
@@ -9,9 +9,6 @@ Spring Boot 3.4, Java 21, Maven. Тільки backend. Проєкт росте �
 - `GET /api/games/search?q=` — повнотекстовий пошук за назвою й описом (gz24)
 - `GET /api/games/{id}/comments` — коментарі до гри, найновіші спершу (gz24, MongoDB)
 - `POST /api/games/{id}/comments` — додати коментар, 201 / 400 / 404 (gz24, MongoDB)
-- `POST /api/comments/{commentId}/replies` — відповідь на коментар (pz26)
-- `GET /api/comments?replyAuthor=` — коментарі за автором відповіді (pz26)
-- `PUT /api/comments/{commentId}`, `DELETE /api/comments/{commentId}` — змінити й видалити коментар (pz26)
 - `GET /api/games/cheap` — ігри з SQL-view `cheap_games` (pz23)
 - `GET /api/games/count?developer=` — кількість ігор розробника через збережену функцію (pz23)
 - `GET /api/games/{id}` — одна гра
@@ -44,7 +41,6 @@ Spring Boot 3.4, Java 21, Maven. Тільки backend. Проєкт росте �
 - `GameRepositoryIntegrationTest` іде проти реального Postgres через Testcontainers
   (потрібен запущений Docker).
 
-
 ## Liquibase і пагінація (gz22)
 
 Схему та початкові дані тепер створюють міграції Liquibase, а Hibernate лише перевіряє
@@ -74,7 +70,6 @@ docker compose up -d
 параметрів `page` (з 0), `size` (типово 20) і `sort=поле,asc|desc`. Репозиторій повертає `Page<Game>`,
 а назовні віддається вузький `PageDto` (`content`, `page`, `size`, `totalElements`, `totalPages`).
 
-
 ## Практична 2.3: фільтр, VIEW і збережена функція
 
 - Фільтр за розробником на пагінованому ендпоінті: похідний метод
@@ -89,7 +84,6 @@ docker compose up -d
 
 Page і Slice: `Page` знає загальну кількість записів і сторінок (робить додатковий count-запит),
 `Slice` знає лише, чи є наступний зріз, тому легший для великих наборів.
-
 
 ## FTS і MongoDB (gz24)
 
@@ -120,18 +114,6 @@ Page і Slice: `Page` знає загальну кількість записі�
   бо потрібні таблиці, транзакції, типи й пошук. Це приклад polyglot persistence: кожне сховище
   для того, для чого воно краще.
 
-
-## Практична 2.6: CRUD коментарів і вкладені документи
-
-- `PUT /api/comments/{commentId}` змінює коментар, `DELETE /api/comments/{commentId}` видаляє
-  (404, якщо такого немає). Разом зі створенням і читанням це повний CRUD.
-- `POST /api/comments/{commentId}/replies` додає відповідь. Відповіді лежать масивом `replies`
-  всередині документа коментаря, тому не потрібні окрема таблиця й `JOIN`.
-- `GET /api/comments?replyAuthor=` шукає за вкладеним полем похідним методом `findByRepliesAuthor`.
-- `CommentApiIntegrationTest` іде проти реального MongoDB у Testcontainers, чистить колекцію перед
-  кожним тестом і запускає методи у випадковому порядку.
-
-
 ## Практична 2.5: тести репозиторію на @DataJpaTest
 
 `GameJpaRepositoryDataJpaTest` перевіряє запити на рівні бази, не піднімаючи весь застосунок:
@@ -155,6 +137,42 @@ Page і Slice: `Page` знає загальну кількість записі�
 виправляють завантаженням зв'язку разом зі списком: `@EntityGraph(attributePaths = {"developer"})`
 на методі репозиторію або `JOIN FETCH` у `@Query`. Тоді Hibernate робить один запит із `JOIN`.
 
+## Практична 2.6: CRUD коментарів і вкладені документи
+
+- `PUT /api/comments/{commentId}` змінює коментар, `DELETE /api/comments/{commentId}` видаляє
+  (404, якщо такого немає). Разом зі створенням і читанням це повний CRUD.
+- `POST /api/comments/{commentId}/replies` додає відповідь. Відповіді лежать масивом `replies`
+  всередині документа коментаря, тому не потрібні окрема таблиця й `JOIN`.
+- `GET /api/comments?replyAuthor=` шукає за вкладеним полем похідним методом `findByRepliesAuthor`.
+- `CommentApiIntegrationTest` іде проти реального MongoDB у Testcontainers, чистить колекцію перед
+  кожним тестом і запускає методи у випадковому порядку.
+
+## Пошук через OpenSearch (gz31)
+
+`docker compose up -d` тепер піднімає ще й OpenSearch (порт 9200). Застосунок стартує після того,
+як рушій готовий (приблизно хвилина). Без нього можна запустити з `GAMESTORE_OPENSEARCH_ENABLED=false`,
+тоді пошук `mode=opensearch` повертає порожній список.
+
+- `GameSearchIndex` це інтерфейс, `OpenSearchGameIndex` його реалізація на клієнті `opensearch-java`,
+  `NoOpGameSearchIndex` заглушка. Сервіс залежить лише від інтерфейсу.
+- Індекс `games` заповнюється при старті, а далі оновлюється при створенні, зміні й видаленні гри.
+- `GET /api/games/search?q=&mode=opensearch` робить `multi_match` по назві й опису (назва важить
+  удвічі більше). Рушій віддає id у порядку релевантності, а картки беруться з PostgreSQL у тому ж порядку.
+- Обмеження: якщо запис в індекс не вдався, а гра вже збережена в базі, сховища розійдуться
+  до наступного запуску.
+
+### Postgres FTS vs OpenSearch: коли що
+
+| | Postgres FTS | OpenSearch |
+|---|---|---|
+| Де живе пошук | у самій БД | окремий сервіс |
+| Релевантність і масштаб | достатньо на помірних обсягах | краща, розрахований на великі обсяги |
+| Підсвітка, фасети, автодоповнення | обмежено, вручну | з коробки |
+| Узгодженість даних | завжди, бо одне сховище | дані треба синхронізувати |
+| Інфраструктура | вже є Postgres | ще один сервіс і пам'ять під нього |
+
+Для цього магазину з кількома десятками ігор достатньо Postgres FTS. OpenSearch знадобився б,
+якби каталог сильно виріс і були потрібні фільтри з лічильниками, підсвітка чи пошук під час набору.
 
 ## Тести
 

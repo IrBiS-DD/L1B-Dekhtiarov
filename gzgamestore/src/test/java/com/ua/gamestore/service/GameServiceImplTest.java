@@ -3,7 +3,7 @@ package com.ua.gamestore.service;
 import com.ua.gamestore.domain.Game;
 import com.ua.gamestore.exception.GameNotFoundException;
 import com.ua.gamestore.repository.GameRepository;
-
+import com.ua.gamestore.search.GameSearchIndex;
 import com.ua.gamestore.service.mapper.GameMapper;
 import com.ua.gamestore.web.dto.GameCardDto;
 import com.ua.gamestore.web.dto.GameDetailDto;
@@ -29,7 +29,20 @@ class GameServiceImplTest {
 
     private final GameRepository repository = mock(GameRepository.class);
     private final GameMapper mapper = new GameMapper();
-    private final GameService service = new GameServiceImpl(repository, mapper);
+    private final GameSearchIndex searchIndex = mock(GameSearchIndex.class);
+    private final GameService service = new GameServiceImpl(repository, mapper, searchIndex);
+
+    @Test
+    void searchExternal_keepsEngineOrder() {
+        Game hades = new Game(2L, "Hades", "Supergiant Games", new BigDecimal("199.00"), 2020,
+                "/covers/hades.jpg", "Roguelike.", "RPG", "PC");
+        when(searchIndex.search("game")).thenReturn(List.of(2L, 1L));
+        when(repository.findAllById(List.of(2L, 1L))).thenReturn(List.of(portal(), hades));
+
+        List<GameCardDto> result = service.searchExternal("game");
+
+        assertThat(result).extracting(GameCardDto::title).containsExactly("Hades", "Portal 2");
+    }
 
     private Game portal() {
         return new Game(1L, "Portal 2", "Valve", new BigDecimal("175.00"), 2011,
@@ -80,6 +93,7 @@ class GameServiceImplTest {
         assertThat(dto.id()).isEqualTo(5L);
         assertThat(dto.title()).isEqualTo("Celeste");
         verify(repository).save(any(Game.class));
+        verify(searchIndex).index(any(Game.class));
     }
 
     @Test

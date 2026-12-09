@@ -45,6 +45,11 @@ public class JpaGameRepositoryAdapter implements GameRepository {
     }
 
     @Override
+    public List<Game> findAllById(List<Long> ids) {
+        return jpa.findAllById(ids);
+    }
+
+    @Override
     public List<Game> findCheap() {
         return jpa.findCheapGames().stream().map(view -> {
             Game game = new Game();

@@ -47,6 +47,14 @@ public class InMemoryGameRepository implements GameRepository {
     }
 
     @Override
+    public List<Game> findAllById(List<Long> ids) {
+        return ids.stream()
+                .filter(storage::containsKey)
+                .map(storage::get)
+                .toList();
+    }
+
+    @Override
     public List<Game> findCheap() {
         return storage.values().stream()
                 .filter(g -> g.getPrice() != null && g.getPrice().compareTo(new BigDecimal("250")) < 0)

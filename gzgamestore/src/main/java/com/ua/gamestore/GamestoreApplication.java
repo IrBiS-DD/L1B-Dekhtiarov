@@ -9,4 +9,5 @@ public class GamestoreApplication {
     public static void main(String[] args) {
         SpringApplication.run(GamestoreApplication.class, args);
     }
+
 }
