@@ -7,7 +7,7 @@ import com.ua.gamestore.web.dto.GameRequest;
 import java.util.List;
 
 public interface GameService {
-    List<GameCardDto> findAll(String genre);
+    List<GameCardDto> findAll(String genre, String platform);
 
     GameDetailDto findById(Long id);
 

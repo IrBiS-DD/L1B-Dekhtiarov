@@ -24,11 +24,15 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
-    public List<GameCardDto> findAll(String genre) {
+    public List<GameCardDto> findAll(String genre, String platform) {
         List<Game> games = (genre == null || genre.isBlank())
                 ? repository.findAll()
                 : repository.findByGenre(genre);
-        return games.stream().map(mapper::toCard).toList();
+        return games.stream()
+                .filter(g -> platform == null || platform.isBlank()
+                        || platform.equalsIgnoreCase(g.getPlatform()))
+                .map(mapper::toCard)
+                .toList();
     }
 
     @Override

@@ -9,5 +9,6 @@ public record GameRequest(
         Integer year,
         String genre,
         String coverUrl,
-        String description) {
+        String description,
+        String platform) {
 }

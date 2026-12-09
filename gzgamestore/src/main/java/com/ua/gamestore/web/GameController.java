@@ -30,8 +30,9 @@ public class GameController {
     }
 
     @GetMapping
-    public List<GameCardDto> list(@RequestParam(required = false) String genre) {
-        return gameService.findAll(genre);
+    public List<GameCardDto> list(@RequestParam(required = false) String genre,
+                                  @RequestParam(required = false) String platform) {
+        return gameService.findAll(genre, platform);
     }
 
     @GetMapping("/{id}")

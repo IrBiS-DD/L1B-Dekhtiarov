@@ -25,18 +25,18 @@ public class GameSeeder implements ApplicationRunner {
         repository.save(new Game(null, "The Witcher 3: Wild Hunt", "CD Projekt Red",
                 new BigDecimal("499.00"), 2015, "/covers/witcher3.jpg",
                 "Рольова гра з відкритим світом, де ви граєте мисливцем на монстрів Геральтом.",
-                "RPG"));
+                "RPG", "PC"));
         repository.save(new Game(null, "S.T.A.L.K.E.R.: Shadow of Chernobyl", "GSC Game World",
                 new BigDecimal("299.00"), 2007, "/covers/stalker.jpg",
                 "Шутер від першої особи в Зоні відчуження з елементами виживання.",
-                "Шутер"));
+                "Шутер", "PC"));
         repository.save(new Game(null, "Hollow Knight", "Team Cherry",
                 new BigDecimal("215.00"), 2017, "/covers/hollow-knight.jpg",
                 "Платформер у стилі метроїдванії про подорож підземним королівством жуків.",
-                "Метроїдванія"));
+                "Метроїдванія", "Switch"));
         repository.save(new Game(null, "Portal 2", "Valve",
                 new BigDecimal("175.00"), 2011, "/covers/portal2.jpg",
                 "Головоломка з порталами.",
-                "Головоломка"));
+                "Головоломка", "PlayStation"));
     }
 }

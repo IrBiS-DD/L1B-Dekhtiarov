@@ -16,7 +16,8 @@ public class GameMapper {
 
     public GameDetailDto toDetail(Game g) {
         return new GameDetailDto(g.getId(), g.getTitle(), g.getDeveloper(), g.getPrice(),
-                g.getYear(), g.getCoverUrl(), g.getDescription(), g.getGenre());
+                g.getYear(), g.getCoverUrl(), g.getDescription(), g.getGenre(),
+                g.getPlatform());
     }
 
     public Game toDomain(GameRequest r) {
@@ -28,6 +29,7 @@ public class GameMapper {
         g.setGenre(r.genre());
         g.setCoverUrl(r.coverUrl());
         g.setDescription(r.description());
+        g.setPlatform(r.platform());
         return g;
     }
 }

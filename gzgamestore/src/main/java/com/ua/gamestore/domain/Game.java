@@ -12,12 +12,14 @@ public class Game {
     private String description;
 
     private String genre;
+    private String platform;
 
     public Game() {
     }
 
     public Game(Long id, String title, String developer, BigDecimal price,
-                Integer year, String coverUrl, String description, String genre) {
+                Integer year, String coverUrl, String description, String genre,
+                String platform) {
         this.id = id;
         this.title = title;
         this.developer = developer;
@@ -26,6 +28,7 @@ public class Game {
         this.coverUrl = coverUrl;
         this.description = description;
         this.genre = genre;
+        this.platform = platform;
     }
 
     public Long getId() {
@@ -90,5 +93,13 @@ public class Game {
 
     public void setGenre(String genre) {
         this.genre = genre;
+    }
+
+    public String getPlatform() {
+        return platform;
+    }
+
+    public void setPlatform(String platform) {
+        this.platform = platform;
     }
 }
