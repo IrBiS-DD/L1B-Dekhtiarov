@@ -1,9 +1,10 @@
-# Магазин ігор (gz11, gz12, pz13, gz14, pz15, gz21)
+# Магазин ігор (gz11, gz12, pz13, gz14, pz15, gz21, gz22)
 
 Spring Boot 3.4, Java 21, Maven. Тільки backend. Проєкт росте від заняття до заняття.
 
 Ендпоінти:
 - `GET /api/games` — перелік, необов'язкові фільтри `?genre=` (gz12) і `?platform=` (pz13)
+- `GET /api/games/page` — сторінка з сортуванням: `?page=0&size=5&sort=price,desc` (gz22)
 - `GET /api/games/{id}` — одна гра
 - `POST /api/games` — створити, 201 (gz12)
 - `PUT /api/games/{id}` — оновити, 200 / 404 (gz12)
@@ -33,6 +34,36 @@ Spring Boot 3.4, Java 21, Maven. Тільки backend. Проєкт росте �
 - `GameSeeder` лишився лише для профілю `inmemory`; у базу початкові дані кладе Liquibase (gz22).
 - `GameRepositoryIntegrationTest` іде проти реального Postgres через Testcontainers
   (потрібен запущений Docker).
+
+
+## Liquibase і пагінація (gz22)
+
+Схему та початкові дані тепер створюють міграції Liquibase, а Hibernate лише перевіряє
+відповідність (`ddl-auto: validate`).
+
+Файли в `src/main/resources/db/changelog/`:
+- `db.changelog-master.yaml` підключає зміни;
+- `changes/001-create-games.yaml` створює таблицю `games`;
+- `changes/002-seed-games.yaml` додає 20 ігор і зсуває лічильник id (`RESTART WITH 21`);
+- `changes/003-add-more-games.yaml` окремим changeSet додає ще 3 гри (`RESTART WITH 24`).
+
+Перевірка на чистій базі:
+```bash
+docker compose down -v
+docker compose up -d
+```
+Запустити застосунок і подивитися журнал виконаних змін:
+`docker exec -it gamestore-db psql -U gamestore -d gamestore -c "SELECT id, author, filename FROM databasechangelog ORDER BY orderexecuted;"`
+
+Що станеться, якщо змінити вже застосований changeSet: Liquibase зберігає контрольну суму
+(md5) кожного виконаного changeSet у таблиці `DATABASECHANGELOG`. Після правки суми не збігаються,
+і застосунок не стартує з помилкою про невідповідність контрольної суми (checksum). Застосовані зміни
+редагувати не можна, треба додавати новий changeSet. Другий замок, `DATABASECHANGELOGLOCK`, не дає
+двом екземплярам застосунку мігрувати базу одночасно.
+
+Пагінація: `GET /api/games/page?page=0&size=5&sort=price,desc`. Spring збирає `Pageable` із
+параметрів `page` (з 0), `size` (типово 20) і `sort=поле,asc|desc`. Репозиторій повертає `Page<Game>`,
+а назовні віддається вузький `PageDto` (`content`, `page`, `size`, `totalElements`, `totalPages`).
 
 
 ## Тести

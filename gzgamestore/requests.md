@@ -18,6 +18,24 @@ curl "http://localhost:8080/api/games?genre=RPG"
 curl "http://localhost:8080/api/games?platform=PC"
 ```
 
+Перша сторінка (по 5 ігор, за назвою; нумерація сторінок з 0):
+
+```bash
+curl "http://localhost:8080/api/games/page?page=0&size=5&sort=title,asc"
+```
+
+Друга сторінка:
+
+```bash
+curl "http://localhost:8080/api/games/page?page=1&size=5&sort=title,asc"
+```
+
+Сортування за ціною за спаданням:
+
+```bash
+curl "http://localhost:8080/api/games/page?size=5&sort=price,desc"
+```
+
 Одна гра:
 
 ```bash

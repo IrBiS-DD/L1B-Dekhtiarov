@@ -8,6 +8,10 @@ import com.ua.gamestore.service.mapper.GameMapper;
 import com.ua.gamestore.web.dto.GameCardDto;
 import com.ua.gamestore.web.dto.GameDetailDto;
 import com.ua.gamestore.web.dto.GameRequest;
+import com.ua.gamestore.web.dto.PageDto;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -76,6 +80,19 @@ class GameServiceImplTest {
         assertThat(dto.id()).isEqualTo(5L);
         assertThat(dto.title()).isEqualTo("Celeste");
         verify(repository).save(any(Game.class));
+    }
+
+    @Test
+    void findPage_mapsContentAndMetadata() {
+        Pageable pageable = PageRequest.of(0, 2);
+        when(repository.findAll(pageable)).thenReturn(new PageImpl<>(List.of(portal()), pageable, 1));
+
+        PageDto<GameCardDto> result = service.findPage(pageable);
+
+        assertThat(result.content()).hasSize(1);
+        assertThat(result.content().get(0).title()).isEqualTo("Portal 2");
+        assertThat(result.size()).isEqualTo(2);
+        assertThat(result.totalElements()).isEqualTo(1);
     }
 
     @Test

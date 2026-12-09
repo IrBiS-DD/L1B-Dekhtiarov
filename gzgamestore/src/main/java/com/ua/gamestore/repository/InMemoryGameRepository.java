@@ -2,6 +2,9 @@ package com.ua.gamestore.repository;
 
 import com.ua.gamestore.domain.Game;
 import org.springframework.context.annotation.Profile;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -21,6 +24,14 @@ public class InMemoryGameRepository implements GameRepository {
     @Override
     public List<Game> findAll() {
         return new ArrayList<>(storage.values());
+    }
+
+    @Override
+    public Page<Game> findAll(Pageable pageable) {
+        List<Game> all = findAll();
+        int from = (int) Math.min(pageable.getOffset(), all.size());
+        int to = Math.min(from + pageable.getPageSize(), all.size());
+        return new PageImpl<>(all.subList(from, to), pageable, all.size());
     }
 
     @Override

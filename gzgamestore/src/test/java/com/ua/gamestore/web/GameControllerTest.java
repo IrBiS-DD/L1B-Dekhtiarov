@@ -5,6 +5,8 @@ import com.ua.gamestore.service.GameService;
 import com.ua.gamestore.web.dto.GameCardDto;
 import com.ua.gamestore.web.dto.GameDetailDto;
 import com.ua.gamestore.web.dto.GameRequest;
+import com.ua.gamestore.web.dto.PageDto;
+import org.springframework.data.domain.Pageable;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -59,6 +61,19 @@ class GameControllerTest {
         mockMvc.perform(get("/api/games"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].title").value("Portal 2"));
+    }
+
+    @Test
+    void page_returnsPageWithMetadata() throws Exception {
+        when(gameService.findPage(any(Pageable.class))).thenReturn(new PageDto<>(
+                List.of(new GameCardDto(1L, "Portal 2", "Valve", new BigDecimal("175"), "/covers/portal2.jpg")),
+                0, 2, 1L, 1));
+
+        mockMvc.perform(get("/api/games/page?size=2&sort=price,desc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].title").value("Portal 2"))
+                .andExpect(jsonPath("$.size").value(2))
+                .andExpect(jsonPath("$.totalElements").value(1));
     }
 
     @Test

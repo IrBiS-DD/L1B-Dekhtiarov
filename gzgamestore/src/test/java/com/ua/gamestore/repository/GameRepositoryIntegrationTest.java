@@ -7,6 +7,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -62,6 +65,31 @@ class GameRepositoryIntegrationTest {
         assertThat(repository.deleteById(saved.getId())).isTrue();
         assertThat(repository.findById(saved.getId())).isEmpty();
         assertThat(repository.deleteById(saved.getId())).isFalse();
+    }
+
+    @Test
+    void findAll_paged_returnsRequestedPageWithTotals() {
+        for (int i = 1; i <= 25; i++) {
+            repository.save(newGame("Game " + i, "Test Studio", "Жанр", "100.00"));
+        }
+
+        Page<Game> page = repository.findAll(PageRequest.of(0, 10));
+
+        assertThat(page.getContent()).hasSize(10);
+        assertThat(page.getTotalElements()).isEqualTo(25);
+        assertThat(page.getTotalPages()).isEqualTo(3);
+    }
+
+    @Test
+    void findAll_paged_sortsByPriceDescending() {
+        repository.save(newGame("Cheap", "Test Studio", "Жанр", "10.00"));
+        repository.save(newGame("Expensive", "Test Studio", "Жанр", "900.00"));
+        repository.save(newGame("Middle", "Test Studio", "Жанр", "300.00"));
+
+        Page<Game> page = repository.findAll(PageRequest.of(0, 2, Sort.by("price").descending()));
+
+        assertThat(page.getContent()).extracting(Game::getTitle)
+                .containsExactly("Expensive", "Middle");
     }
 
 }
