@@ -92,6 +92,34 @@ curl -i -X POST http://localhost:8080/api/games/1/comments \
   -d '{"author":"Олег","rating":4,"text":""}'
 ```
 
+Відповісти на коментар (замість `COMMENT_ID` підставити id із переліку):
+
+```bash
+curl -i -X POST http://localhost:8080/api/comments/COMMENT_ID/replies \
+  -H "Content-Type: application/json" \
+  -d '{"author":"Модератор","text":"Дякуємо за відгук"}'
+```
+
+Коментарі, де є відповідь певного автора:
+
+```bash
+curl -G http://localhost:8080/api/comments --data-urlencode "replyAuthor=Модератор"
+```
+
+Змінити коментар (200, або 404):
+
+```bash
+curl -i -X PUT http://localhost:8080/api/comments/COMMENT_ID \
+  -H "Content-Type: application/json" \
+  -d '{"author":"Олег","rating":4,"text":"Передумав, чотири"}'
+```
+
+Видалити коментар (204, або 404):
+
+```bash
+curl -i -X DELETE http://localhost:8080/api/comments/COMMENT_ID
+```
+
 Дешеві ігри з SQL-view `cheap_games` (ціна до 250):
 
 ```bash

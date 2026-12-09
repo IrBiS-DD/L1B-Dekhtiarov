@@ -1,4 +1,4 @@
-# Магазин ігор (gz11, gz12, pz13, gz14, pz15, gz21, gz22, pz23, gz24, pz25)
+# Магазин ігор (gz11, gz12, pz13, gz14, pz15, gz21, gz22, pz23, gz24, pz25, pz26)
 
 Spring Boot 3.4, Java 21, Maven. Тільки backend. Проєкт росте від заняття до заняття.
 
@@ -9,6 +9,9 @@ Spring Boot 3.4, Java 21, Maven. Тільки backend. Проєкт росте �
 - `GET /api/games/search?q=` — повнотекстовий пошук за назвою й описом (gz24)
 - `GET /api/games/{id}/comments` — коментарі до гри, найновіші спершу (gz24, MongoDB)
 - `POST /api/games/{id}/comments` — додати коментар, 201 / 400 / 404 (gz24, MongoDB)
+- `POST /api/comments/{commentId}/replies` — відповідь на коментар (pz26)
+- `GET /api/comments?replyAuthor=` — коментарі за автором відповіді (pz26)
+- `PUT /api/comments/{commentId}`, `DELETE /api/comments/{commentId}` — змінити й видалити коментар (pz26)
 - `GET /api/games/cheap` — ігри з SQL-view `cheap_games` (pz23)
 - `GET /api/games/count?developer=` — кількість ігор розробника через збережену функцію (pz23)
 - `GET /api/games/{id}` — одна гра
@@ -116,6 +119,17 @@ Page і Slice: `Page` знає загальну кількість записі�
   (можна додати лайки, відповіді, теги без міграцій). Каталог ігор залишається в PostgreSQL,
   бо потрібні таблиці, транзакції, типи й пошук. Це приклад polyglot persistence: кожне сховище
   для того, для чого воно краще.
+
+
+## Практична 2.6: CRUD коментарів і вкладені документи
+
+- `PUT /api/comments/{commentId}` змінює коментар, `DELETE /api/comments/{commentId}` видаляє
+  (404, якщо такого немає). Разом зі створенням і читанням це повний CRUD.
+- `POST /api/comments/{commentId}/replies` додає відповідь. Відповіді лежать масивом `replies`
+  всередині документа коментаря, тому не потрібні окрема таблиця й `JOIN`.
+- `GET /api/comments?replyAuthor=` шукає за вкладеним полем похідним методом `findByRepliesAuthor`.
+- `CommentApiIntegrationTest` іде проти реального MongoDB у Testcontainers, чистить колекцію перед
+  кожним тестом і запускає методи у випадковому порядку.
 
 
 ## Практична 2.5: тести репозиторію на @DataJpaTest
