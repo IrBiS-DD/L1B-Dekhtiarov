@@ -1,0 +1,101 @@
+package com.ua.gamestore.web;
+
+import com.ua.gamestore.exception.GameNotFoundException;
+import com.ua.gamestore.service.GameService;
+import com.ua.gamestore.web.dto.GameCardDto;
+import com.ua.gamestore.web.dto.GameDetailDto;
+import com.ua.gamestore.web.dto.GameRequest;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@WebMvcTest(GameController.class)
+class GameControllerTest {
+
+    private static final String VALID_BODY = """
+            {"title":"Celeste","developer":"Maddy Makes Games","price":199.00,"year":2018,
+             "genre":"Платформер","coverUrl":"/covers/celeste.jpg",
+             "description":"Платформер про підйом на гору.","platform":"PC"}
+            """;
+
+    private static final String INVALID_BODY = """
+            {"title":"","developer":"Valve","price":-5,"year":2011,
+             "genre":"Головоломка","coverUrl":"/x.jpg","description":"d","platform":"PC"}
+            """;
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private GameService gameService;
+
+    private GameDetailDto celeste() {
+        return new GameDetailDto(5L, "Celeste", "Maddy Makes Games", new BigDecimal("199.00"),
+                2018, "/covers/celeste.jpg", "Платформер про підйом на гору.", "Платформер", "PC");
+    }
+
+    @Test
+    void list_returnsGames() throws Exception {
+        when(gameService.findAll(null, null)).thenReturn(List.of(
+                new GameCardDto(1L, "Portal 2", "Valve", new BigDecimal("175"), "/covers/portal2.jpg")));
+
+        mockMvc.perform(get("/api/games"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].title").value("Portal 2"));
+    }
+
+    @Test
+    void getOne_returnsGame() throws Exception {
+        when(gameService.findById(5L)).thenReturn(celeste());
+
+        mockMvc.perform(get("/api/games/5"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Celeste"))
+                .andExpect(jsonPath("$.platform").value("PC"));
+    }
+
+    @Test
+    void getOne_returns404WithErrorBody() throws Exception {
+        when(gameService.findById(999L)).thenThrow(new GameNotFoundException(999L));
+
+        mockMvc.perform(get("/api/games/999"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.error").value("Not Found"))
+                .andExpect(jsonPath("$.message").value("Гру з id=999 не знайдено"));
+    }
+
+    @Test
+    void create_returns201() throws Exception {
+        when(gameService.create(any(GameRequest.class))).thenReturn(celeste());
+
+        mockMvc.perform(post("/api/games")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_BODY))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(5));
+    }
+
+    @Test
+    void create_returns400ForInvalidBody() throws Exception {
+        mockMvc.perform(post("/api/games")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(INVALID_BODY))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.details").isArray());
+    }
+}

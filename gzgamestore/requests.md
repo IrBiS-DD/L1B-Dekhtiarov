@@ -46,8 +46,16 @@ curl -i -X PUT http://localhost:8080/api/games/1 \
 curl -i -X DELETE http://localhost:8080/api/games/2
 ```
 
-Неіснуюча гра (404):
+Неіснуюча гра (404, тіло у форматі ErrorResponse):
 
 ```bash
 curl -i http://localhost:8080/api/games/999
+```
+
+Невалідне тіло: порожня назва й від'ємна ціна (400, у `details` список помилок):
+
+```bash
+curl -i -X POST http://localhost:8080/api/games \
+  -H "Content-Type: application/json" \
+  -d '{"title":"","developer":"Valve","price":-5,"year":2011,"genre":"Головоломка","coverUrl":"/x.jpg","description":"d","platform":"PC"}'
 ```
