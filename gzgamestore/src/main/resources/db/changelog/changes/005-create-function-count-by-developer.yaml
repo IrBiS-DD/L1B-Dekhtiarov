@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-create-function-count-by-developer
+      author: dekhtiarov
+      changes:
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE OR REPLACE FUNCTION count_games_by_developer(dev varchar)
+              RETURNS bigint AS $$
+                SELECT count(*) FROM games WHERE lower(developer) = lower(dev);
+              $$ LANGUAGE sql;

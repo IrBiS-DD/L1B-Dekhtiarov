@@ -92,4 +92,34 @@ class GameRepositoryIntegrationTest {
                 .containsExactly("Expensive", "Middle");
     }
 
+    @Test
+    void findByDeveloper_filtersAndPages() {
+        repository.save(newGame("A", "Valve", "Жанр", "100.00"));
+        repository.save(newGame("B", "Valve Software", "Жанр", "100.00"));
+        repository.save(newGame("C", "Other Studio", "Жанр", "100.00"));
+
+        Page<Game> page = repository.findByDeveloper("valve", PageRequest.of(0, 10));
+
+        assertThat(page.getTotalElements()).isEqualTo(2);
+    }
+
+    @Test
+    void findCheap_readsFromView() {
+        repository.save(newGame("Cheap Game", "Test Studio", "Жанр", "100.00"));
+        repository.save(newGame("Expensive Game", "Test Studio", "Жанр", "900.00"));
+
+        List<Game> cheap = repository.findCheap();
+
+        assertThat(cheap).extracting(Game::getTitle).containsExactly("Cheap Game");
+    }
+
+    @Test
+    void countByDeveloper_callsStoredFunction() {
+        repository.save(newGame("A", "Valve", "Жанр", "100.00"));
+        repository.save(newGame("B", "Valve", "Жанр", "100.00"));
+        repository.save(newGame("C", "Other Studio", "Жанр", "100.00"));
+
+        assertThat(repository.countByDeveloper("valve")).isEqualTo(2);
+        assertThat(repository.countByDeveloper("Nobody")).isZero();
+    }
 }

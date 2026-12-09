@@ -36,6 +36,24 @@ curl "http://localhost:8080/api/games/page?page=1&size=5&sort=title,asc"
 curl "http://localhost:8080/api/games/page?size=5&sort=price,desc"
 ```
 
+Сторінка з фільтром за розробником:
+
+```bash
+curl "http://localhost:8080/api/games/page?developer=valve&size=5"
+```
+
+Дешеві ігри з SQL-view `cheap_games` (ціна до 250):
+
+```bash
+curl http://localhost:8080/api/games/cheap
+```
+
+Кількість ігор розробника через збережену функцію `count_games_by_developer`:
+
+```bash
+curl "http://localhost:8080/api/games/count?developer=Valve"
+```
+
 Одна гра:
 
 ```bash

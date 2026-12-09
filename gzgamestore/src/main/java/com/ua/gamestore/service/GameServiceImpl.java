@@ -39,11 +39,23 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
-    public PageDto<GameCardDto> findPage(Pageable pageable) {
-        Page<Game> page = repository.findAll(pageable);
+    public PageDto<GameCardDto> findPage(String developer, Pageable pageable) {
+        Page<Game> page = (developer == null || developer.isBlank())
+                ? repository.findAll(pageable)
+                : repository.findByDeveloper(developer, pageable);
         List<GameCardDto> content = page.getContent().stream().map(mapper::toCard).toList();
         return new PageDto<>(content, page.getNumber(), page.getSize(),
                 page.getTotalElements(), page.getTotalPages());
+    }
+
+    @Override
+    public List<GameCardDto> findCheap() {
+        return repository.findCheap().stream().map(mapper::toCard).toList();
+    }
+
+    @Override
+    public long countByDeveloper(String developer) {
+        return repository.countByDeveloper(developer);
     }
 
     @Override

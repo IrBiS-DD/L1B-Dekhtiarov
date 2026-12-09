@@ -30,6 +30,11 @@ public class JpaGameRepositoryAdapter implements GameRepository {
     }
 
     @Override
+    public Page<Game> findByDeveloper(String developer, Pageable pageable) {
+        return jpa.findByDeveloperContainingIgnoreCase(developer, pageable);
+    }
+
+    @Override
     public Optional<Game> findById(Long id) {
         return jpa.findById(id);
     }
@@ -37,6 +42,24 @@ public class JpaGameRepositoryAdapter implements GameRepository {
     @Override
     public List<Game> findByGenre(String genre) {
         return jpa.findByGenreIgnoreCase(genre);
+    }
+
+    @Override
+    public List<Game> findCheap() {
+        return jpa.findCheapGames().stream().map(view -> {
+            Game game = new Game();
+            game.setId(view.getId());
+            game.setTitle(view.getTitle());
+            game.setDeveloper(view.getDeveloper());
+            game.setPrice(view.getPrice());
+            game.setCoverUrl(view.getCoverUrl());
+            return game;
+        }).toList();
+    }
+
+    @Override
+    public long countByDeveloper(String developer) {
+        return jpa.callCountByDeveloper(developer);
     }
 
     @Override

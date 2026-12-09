@@ -1,6 +1,7 @@
 package com.ua.gamestore.web;
 
 import com.ua.gamestore.service.GameService;
+import com.ua.gamestore.web.dto.DeveloperCountDto;
 import com.ua.gamestore.web.dto.GameCardDto;
 import com.ua.gamestore.web.dto.GameDetailDto;
 import com.ua.gamestore.web.dto.GameRequest;
@@ -39,8 +40,19 @@ public class GameController {
     }
 
     @GetMapping("/page")
-    public PageDto<GameCardDto> page(Pageable pageable) {
-        return gameService.findPage(pageable);
+    public PageDto<GameCardDto> page(@RequestParam(required = false) String developer,
+                                     Pageable pageable) {
+        return gameService.findPage(developer, pageable);
+    }
+
+    @GetMapping("/cheap")
+    public List<GameCardDto> cheap() {
+        return gameService.findCheap();
+    }
+
+    @GetMapping("/count")
+    public DeveloperCountDto count(@RequestParam String developer) {
+        return new DeveloperCountDto(developer, gameService.countByDeveloper(developer));
     }
 
     @GetMapping("/{id}")

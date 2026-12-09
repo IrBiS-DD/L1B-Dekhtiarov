@@ -11,7 +11,11 @@ import java.util.List;
 public interface GameService {
     List<GameCardDto> findAll(String genre, String platform);
 
-    PageDto<GameCardDto> findPage(Pageable pageable);
+    PageDto<GameCardDto> findPage(String developer, Pageable pageable);
+
+    List<GameCardDto> findCheap();
+
+    long countByDeveloper(String developer);
 
     GameDetailDto findById(Long id);
 

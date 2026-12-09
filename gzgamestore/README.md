@@ -1,10 +1,13 @@
-# Магазин ігор (gz11, gz12, pz13, gz14, pz15, gz21, gz22)
+# Магазин ігор (gz11, gz12, pz13, gz14, pz15, gz21, gz22, pz23)
 
 Spring Boot 3.4, Java 21, Maven. Тільки backend. Проєкт росте від заняття до заняття.
 
 Ендпоінти:
 - `GET /api/games` — перелік, необов'язкові фільтри `?genre=` (gz12) і `?platform=` (pz13)
-- `GET /api/games/page` — сторінка з сортуванням: `?page=0&size=5&sort=price,desc` (gz22)
+- `GET /api/games/page` — сторінка з сортуванням: `?page=0&size=5&sort=price,desc` (gz22);
+  необов'язковий фільтр `?developer=` (pz23)
+- `GET /api/games/cheap` — ігри з SQL-view `cheap_games` (pz23)
+- `GET /api/games/count?developer=` — кількість ігор розробника через збережену функцію (pz23)
 - `GET /api/games/{id}` — одна гра
 - `POST /api/games` — створити, 201 (gz12)
 - `PUT /api/games/{id}` — оновити, 200 / 404 (gz12)
@@ -64,6 +67,22 @@ docker compose up -d
 Пагінація: `GET /api/games/page?page=0&size=5&sort=price,desc`. Spring збирає `Pageable` із
 параметрів `page` (з 0), `size` (типово 20) і `sort=поле,asc|desc`. Репозиторій повертає `Page<Game>`,
 а назовні віддається вузький `PageDto` (`content`, `page`, `size`, `totalElements`, `totalPages`).
+
+
+## Практична 2.3: фільтр, VIEW і збережена функція
+
+- Фільтр за розробником на пагінованому ендпоінті: похідний метод
+  `findByDeveloperContainingIgnoreCase(String, Pageable)` повертає `Page<Game>`.
+- `changes/004-create-view-cheap-games.yaml` створює view `cheap_games` (ігри дешевші за 250).
+  Читається нативним `@Query` з проєкцією `CheapGameView`.
+- `changes/005-create-function-count-by-developer.yaml` створює функцію
+  `count_games_by_developer(varchar)`. Викликається нативним `@Query("SELECT count_games_by_developer(:developer)")`.
+- Інтеграційні тести з Testcontainers чистять базу перед кожним тестом (`@BeforeEach`),
+  перевіряють сторінки на 25 записах (`size=10` дає 10 елементів, `totalElements=25`, `totalPages=3`),
+  сортування, фільтр, view і функцію.
+
+Page і Slice: `Page` знає загальну кількість записів і сторінок (робить додатковий count-запит),
+`Slice` знає лише, чи є наступний зріз, тому легший для великих наборів.
 
 
 ## Тести
