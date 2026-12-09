@@ -78,4 +78,21 @@ class GameServiceImplTest {
         verify(repository).save(any(Game.class));
     }
 
+    @Test
+    void update_throwsWhenNotFound() {
+        when(repository.findById(999L)).thenReturn(Optional.empty());
+        GameRequest request = new GameRequest("X", "Y", new BigDecimal("1"), 2000,
+                "Z", "/x.jpg", "d", "PC");
+
+        assertThatThrownBy(() -> service.update(999L, request))
+                .isInstanceOf(GameNotFoundException.class);
+    }
+
+    @Test
+    void delete_throwsWhenNotFound() {
+        when(repository.deleteById(999L)).thenReturn(false);
+
+        assertThatThrownBy(() -> service.delete(999L))
+                .isInstanceOf(GameNotFoundException.class);
+    }
 }

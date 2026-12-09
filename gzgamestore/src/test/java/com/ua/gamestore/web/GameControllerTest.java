@@ -16,9 +16,13 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -97,5 +101,43 @@ class GameControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.details").isArray());
+    }
+
+    @Test
+    void update_returns200() throws Exception {
+        when(gameService.update(eq(5L), any(GameRequest.class))).thenReturn(celeste());
+
+        mockMvc.perform(put("/api/games/5")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_BODY))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Celeste"));
+    }
+
+    @Test
+    void update_returns404WhenMissing() throws Exception {
+        when(gameService.update(eq(999L), any(GameRequest.class)))
+                .thenThrow(new GameNotFoundException(999L));
+
+        mockMvc.perform(put("/api/games/999")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_BODY))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404));
+    }
+
+    @Test
+    void delete_returns204() throws Exception {
+        mockMvc.perform(delete("/api/games/5"))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void delete_returns404WhenMissing() throws Exception {
+        doThrow(new GameNotFoundException(999L)).when(gameService).delete(999L);
+
+        mockMvc.perform(delete("/api/games/999"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404));
     }
 }
